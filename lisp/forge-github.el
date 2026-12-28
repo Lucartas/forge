@@ -1417,7 +1417,7 @@
     (lambda (_)
       (forge--pull
        repo
-       (lambda ()
+       (lambda (_)
          (when-let* ((branch (or (forge--pullreq-branch-active topic)
                                  (forge--branch-pullreq topic)))
                      (upstream (magit-get-local-upstream-branch branch))
