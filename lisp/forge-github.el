@@ -1413,19 +1413,49 @@
     ((pullRequestId (oref topic their-id))
      (mergeMethod (upcase (symbol-name method)))
      (and hash (expectedHeadOid hash)))
+    :query ((pullRequest headRefOid))
     :callback
-    (lambda (_)
-      (forge--pull
-       repo
-       (lambda (_)
-         (when-let* ((branch (or (forge--pullreq-branch-active topic)
-                                 (forge--branch-pullreq topic)))
-                     (upstream (magit-get-local-upstream-branch branch))
-                     (remote (oref repo remote)))
-           (magit-call-git "checkout" upstream)
-           (magit-call-git "pull" "--ff-only" remote (magit-pull-arguments))
-           (magit-call-git "branch" "-d" branch)
-           (forge-refresh-buffer)))))))
+    (lambda (value)
+      (let ((merged-head (or hash (let-alist value
+                                   .mergePullRequest.pullRequest.headRefOid))))
+        (forge--pull
+         repo
+         (lambda (_)
+           (when-let* ((branch (or (forge--pullreq-branch-active topic)
+                                   (forge--branch-pullreq topic)))
+                       (upstream (magit-get-local-upstream-branch branch))
+                       (remote (oref repo remote)))
+             (magit-call-git "checkout" upstream)
+             (magit-call-git "pull" "--ff-only" remote (magit-pull-arguments))
+             (if (memq method '(squash rebase))
+                 (forge--github-delete-rewritten-branch branch merged-head method)
+               (magit-call-git "branch" "-d" branch))
+             (forge-refresh-buffer))))))))
+
+(defun forge--github-delete-rewritten-branch (branch merged-head method)
+  (let ((ref (concat "refs/heads/" branch))
+        (magit--refresh-cache nil))
+    (cond
+     ((not merged-head)
+      (message "Kept local branch %s because the merged PR head is unknown" branch))
+     ((not (equal (magit-rev-verify ref) merged-head))
+      (message "Kept local branch %s because its tip differs from the merged PR head"
+               branch))
+     ((not (y-or-n-p
+            (concat
+             (format "Pull request merged with %s; Git may still consider local branch %s "
+                     method branch)
+             "unmerged. Delete it anyway? ")))
+      (message "Kept local branch %s" branch))
+     ;; The branch may have moved while the prompt was open.
+     ((not (equal (magit-rev-verify ref) merged-head))
+      (message "Kept local branch %s because its tip changed during confirmation"
+               branch))
+     ((equal (magit-call-git "branch" "-D" branch) 0)
+      (message "Deleted local branch %s" branch))
+     (t
+      (message "Could not delete local branch %s (see Magit process buffer)"
+               branch)))))
 
 ;;; _
 ;; Local Variables:

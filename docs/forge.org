@@ -1209,6 +1209,11 @@ then the remote is never removed.
 
   The "merge method" to be used is read from the user.
 
+  After a squash or rebase merge, Forge asks whether to delete the
+  corresponding local branch if its tip matches the merged pull-request
+  head.  If the tip differs or the merged head is unknown, Forge keeps
+  the branch.  This cleanup only applies to the local branch.
+
   Use of this command is discouraged.  Unless the remote repository is
   configured to disallow that, you should instead merge locally and
   then push the target branch.  Forges detect that you have done that
