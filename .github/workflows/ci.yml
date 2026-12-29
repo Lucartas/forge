@@ -9,3 +9,9 @@ jobs:
     uses: | # zizmor: ignore[unpinned-uses] same maintainer as this repo
       emacscollective/workflows/.github/workflows/compile.yml@main
     permissions: {}
+
+  test:
+    name: Test
+    uses: | # zizmor: ignore[unpinned-uses] same maintainer as this repo
+      emacscollective/workflows/.github/workflows/test.yml@main
+    permissions: {}

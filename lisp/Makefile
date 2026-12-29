@@ -3,6 +3,10 @@ include ../default.mk
 
 lisp: $(ELCS) autoloads check-declare
 
+.PHONY: test
+test:
+	@$(EMACS_BATCH) --load ../test/forge-tests.el --funcall ert-run-tests-batch-and-exit
+
 autoloads: $(PKG)-autoloads.el
 
 $(PKG)-db.elc:

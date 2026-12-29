@@ -1,13 +1,14 @@
 -include config.mk
 include default.mk
 
-.PHONY: lisp docs
+.PHONY: lisp docs test
 
 all: lisp docs
 
 help:
 	$(info make all          -- Generate lisp and manual)
 	$(info make lisp         -- Generate byte-code and autoloads)
+	$(info make test         -- Run the ERT tests)
 	$(info make redo         -- Re-generate byte-code and autoloads)
 	$(info make docs         -- Generate all manual formats)
 	$(info make redo-docs    -- Re-generate all manual formats)
@@ -25,6 +26,8 @@ help:
 
 lisp:
 	@$(MAKE) -C lisp lisp
+test:
+	@$(MAKE) -C lisp test
 redo:
 	@$(MAKE) -C lisp clean lisp
 
